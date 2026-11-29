@@ -68,8 +68,8 @@
                                                                    XXXXXXX, \
                                                  k40    ,     k41, MS_BTN1, \
                                                                             \
-             RGBDEF1, k50    , k51    , k52    , k53    , k54    , k55    , \
-             RGBHRND, k60    , k61    , k62    , k63    , k64    , k65    , \
+             XXXXXXX, k50    , k51    , k52    , k53    , k54    , k55    , \
+             XXXXXXX, k60    , k61    , k62    , k63    , k64    , k65    , \
              XXXXXXX, k70    , k71    , k72    , k73    , k74    , k75    , \
                       k80    , k81    , k82    , k83    , k84    , k85    , \
                                KC_LEFT, KC_RGHT, XXXXXXX, XXXXXXX, XXXXXXX, \

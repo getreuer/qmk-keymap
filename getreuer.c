@@ -25,28 +25,49 @@
  * <https://getreuer.info/posts/keyboards>
  */
 
+// Certain features are enabled for some keyboards but not others. Log them to
+// the console during compilation.
+#ifndef NO_DEBUG
+#pragma message "Keymap: Debug              : YES"
+#else
+#pragma message "Keymap: Debug              : NO"
+#endif
+#if defined(COMMUNITY_MODULE_NAVIGATOR_TRACKBALL_ENABLE) && defined(COMMUNITY_MODULE_NAVIGATOR_TRACKPAD_ENABLE)
+#pragma message "Keymap: ZSA Navigator      : TRACKBALL + TRACKPAD"
+#elif defined(COMMUNITY_MODULE_NAVIGATOR_TRACKBALL_ENABLE)
+#pragma message "Keymap: ZSA Navigator      : TRACKBALL"
+#elif defined(COMMUNITY_MODULE_NAVIGATOR_TRACKPAD_ENABLE)
+#pragma message "Keymap: ZSA Navigator      : TRACKPAD"
+#endif
+#ifdef COMMUNITY_MODULE_WIRELESS_ENABLE
+#pragma message "Keymap: ZSA Wireless       : YES"
+#endif
+
 enum layers {
   BASE,
   SYM,
   NAV,
   NUM,
+  GAME,
   WIN,
   FUN,
   EXT,
+  MOU,
 };
+#ifdef COMMUNITY_MODULE_AUTOMOUSE_ENABLE
+_Static_assert(MOU == AUTOMOUSE_LAYER, "AUTOMOUSE_LAYER and MOU mismatch.");
+#endif
 
 enum custom_keycodes {
   ARROW = SAFE_RANGE,
   UPDIR,
   STDCC,
-  USRNAME,
   TMUXESC,
   SRCHSEL,
-  RGBNEXT,
+  RGBENXT,
+  RGBEPRV,
   RGBHUP,
-  RGBHRND,
-  RGBDEF1,
-  RGBDEF2,
+  RGBHDWN,
   // Macros invoked through the Magic key.
   M_DOCSTR,
   M_EQEQ,
@@ -86,6 +107,26 @@ enum keycode_aliases {
   EXT_COL = LT(EXT, KC_SCLN),
   NAV_SLS = LSFT_T(KC_SLSH),
   NAV_EQL = LT(0, KC_EQL),
+
+  // Define fallbacks for conditionally available keycodes.
+#ifndef COMMUNITY_MODULE_LUMINO_ENABLE // No "getreuer/lumino".
+  LUMINO = KC_COMM,
+#endif
+#ifndef COMMUNITY_MODULE_SUPER_LEADER_ENABLE // No "getreuer/super_leader".
+  LEADER = KC_COMM,
+#endif
+#ifndef COMMUNITY_MODULE_DEFAULTS_ENABLE // No "zsa/defaults" module.
+  TP_CPIU = KC_NO,
+  TP_CPID = KC_NO,
+  NV_CPIU = KC_NO,
+  NV_CPID = KC_NO,
+  NV_DSRC = KC_TRNS,
+  NV_TSRC = KC_TRNS,
+#endif
+#if !defined(COMMUNITY_MODULE_WIRELESS_ENABLE) // No "zsa/wireless" module.
+  BT_MENU = KC_NO,
+  ZSA_SHP = KC_NO,
+#endif // COMMUNITY_MODULE_WIRELESS_ENABLE
 };
 
 #ifdef COMMUNITY_MODULE_PALETTEFX_ENABLE
@@ -103,16 +144,16 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   // key, implemented using the Alternate Repeat Key. This key is used to remove
   // the top SFBs and type common n-grams.
   [BASE] = LAYOUT_LR(  // Base layer: Magic Sturdy.
-    KC_GRV , SELLINE, C(KC_V), C(KC_A), C(KC_C), MS_BTN1,
+    KC_GRV , KC_WREF, C(KC_V), C(KC_A), C(KC_C), MS_BTN1,
     KC_TAB , KC_V   , KC_M   , KC_L   , KC_C   , KC_P   ,
     KC_BSPC, HRM_S  , HRM_T  , HRM_R  , HRM_D  , KC_Y   ,
     EXT_COL, HRM_X  , KC_K   , KC_J   , HRM_G  , KC_W   ,
                                                  KC_UNDS, KC_SPC ,
 
-                      KC_HOME, KC_LEFT, KC_RGHT, KC_END , G(KC_TAB), KC_MPLY,
+                      KC_HOME, KC_LEFT, KC_RGHT, KC_END , KC_MUTE, KC_MPLY,
                       KC_B   , MAGIC  , KC_U   , KC_O   , KC_Q   , KC_SLSH,
                       KC_F   , HRM_N  , HRM_E  , HRM_A  , HRM_I  , KC_MINS,
-                      KC_Z   , HRM_H  , KC_COMM, HRM_DOT, HRM_QUO, KC_ENT ,
+                      KC_Z   , HRM_H  , LEADER , HRM_DOT, HRM_QUO, KC_ENT ,
              QK_REP , KC_ESC
   ),
 
@@ -127,21 +168,21 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       KC_CIRC, KC_LCBR, KC_RCBR, KC_DLR , ARROW  , _______,
                       KC_HASH, KC_LPRN, KC_RPRN, KC_SCLN, KC_DQUO, _______,
                       KC_AT  , KC_COLN, KC_COMM, KC_DOT , KC_QUOT, _______,
-             _______, USRNAME
+             _______, _______
   ),
 
   [NAV] = LAYOUT_LR(  // Navigation layer.
     _______, _______, _______, _______, _______, _______,
-    _______, KC_WREF, C(KC_PGUP), C(KC_PGDN), XXXXXXX, XXXXXXX,
+    _______, KC_WREF, C(KC_V), C(KC_C), XXXXXXX, XXXXXXX,
     _______, KC_LALT, KC_LCTL, KC_LSFT, SELLINE, C(KC_X),
     _______, KC_LGUI, KC_PGUP, KC_PGDN, XXXXXXX, XXXXXXX,
-                                                 _______, _______,
+                                                 QK_LLCK, _______,
 
                       _______, _______, _______, _______, _______, _______,
                       KC_PGUP, KC_HOME, KC_UP  , KC_END , SRCHSEL, _______,
                       KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, KC_DEL , _______,
-                      C(KC_Z), SELWBAK, SELWORD, KC_APP , XXXXXXX, _______,
-             _______, QK_LLCK
+                      C(KC_Z), SELWBAK, SELWORD, C(KC_A), KC_RGUI, _______,
+             A(KC_TAB), S(A(KC_TAB))
   ),
 
   [NUM] = LAYOUT_LR(  // Number layer.
@@ -149,27 +190,41 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _______, KC_SLSH, KC_9   , KC_8   , KC_7   , KC_ASTR,
     _______, KC_MINS, KC_3   , KC_2   , KC_1   , KC_PLUS,
     _______, KC_X   , KC_6   , KC_5   , KC_4   , KC_PERC,
-                                                 _______, _______,
+                                                 QK_LLCK, _______,
 
                       _______, _______, _______, _______, _______, _______,
                       XXXXXXX, XXXXXXX, KC_LBRC, KC_RBRC, XXXXXXX, _______,
                       XXXXXXX, XXXXXXX, KC_E   , KC_RCTL, KC_LALT, _______,
                       XXXXXXX, XXXXXXX, KC_COMM, KC_DOT , KC_LGUI, _______,
-             KC_0   , QK_LLCK
+             KC_0   , _______
   ),
 
-  [WIN] = LAYOUT_LR(  // Window management layer.
+  [GAME] = LAYOUT_LR(  // Game layer.
+    KC_ESC , KC_1   , KC_2   , KC_3   , KC_4   , KC_5   ,
+    KC_T   , KC_TAB , KC_Q   , KC_W   , KC_E   , KC_R   ,
+    KC_G   , KC_LSFT, KC_A   , KC_S   , KC_D   , KC_F   ,
+    KC_B   , KC_LCTL, KC_Z   , KC_X   , KC_C   , KC_V   ,
+                                                 KC_BSPC, KC_SPC ,
+
+                      KC_6   , KC_7   , KC_8   , KC_9   , KC_0   , _______,
+                      KC_T   , KC_HOME, KC_UP  , KC_END , XXXXXXX, _______,
+                      KC_G   , KC_LEFT, KC_DOWN, KC_RGHT, XXXXXXX, _______,
+                      KC_B   , XXXXXXX, XXXXXXX, MO(WIN), XXXXXXX, _______,
+             KC_F11 , TO(BASE)
+  ),
+
+  [WIN] = LAYOUT_LR(  // Window management and board functions.
     _______, _______, _______, _______, _______, _______,
-    RGBDEF1, RGBDEF2, XXXXXXX, S(A(KC_TAB)), A(KC_TAB), KC_VOLU,
-    RGBHRND, RGBHUP , G(KC_3), G(KC_2), G(KC_1), KC_VOLD,
-    LUMINO , RGBNEXT, G(KC_6), G(KC_5), G(KC_4), G(KC_W),
-                                                 KC_MPLY, G(KC_SPC),
+    KC_BRIU, KC_VOLU, G(KC_BSLS), KC_MPLY, KC_MNXT, TP_CPIU,
+    KC_BRID, KC_VOLD, G(KC_3), G(KC_2), G(KC_1), TP_CPID,
+    LUMINO , KC_MUTE, G(KC_6), G(KC_5), G(KC_4), BT_MENU,
+                                                 QK_LLCK, G(KC_SPC),
 
                       _______, _______, _______, _______, _______, _______,
-                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-                      XXXXXXX, XXXXXXX, KC_RSFT, XXXXXXX, KC_LALT, XXXXXXX,
-                      XXXXXXX, KC_MUTE, MUTEMIC, XXXXXXX, XXXXXXX, G(KC_ENT),
-             _______, QK_LLCK
+                      NV_CPIU, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, QK_BOOT,
+                      NV_CPID, XXXXXXX, KC_RSFT, XXXXXXX, KC_LALT, XXXXXXX,
+                      ZSA_SHP, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, QK_RBT ,
+             DB_TOGG, _______
   ),
 
   [FUN] = LAYOUT_LR(  // Funky fun layer.
@@ -177,30 +232,47 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     XXXXXXX, KC_F12 , KC_F9  , KC_F8  , KC_F7  , XXXXXXX,
     XXXXXXX, KC_F10 , KC_F3  , KC_F2  , KC_F1  , XXXXXXX,
     XXXXXXX, KC_F11 , KC_F6  , KC_F5  , KC_F4  , XXXXXXX,
-                                                 XXXXXXX, XXXXXXX,
+                                                 QK_LLCK, XXXXXXX,
 
-                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, QK_BOOT,
+                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
                       XXXXXXX, XXXXXXX, KC_RSFT, KC_RCTL, KC_LALT, XXXXXXX,
-                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_RGUI, QK_RBT ,
-             DB_TOGG, QK_LLCK
+                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_RGUI, XXXXXXX,
+             DB_TOGG, XXXXXXX
   ),
 
-  [EXT] = LAYOUT_LR(  // Mouse and extras.
+  [EXT] = LAYOUT_LR(  // Mouse keys and extras.
     _______, _______, _______, _______, _______, _______,
-    OM_FAST, C(KC_Z), OM_W_L , KC_BSPC, KC_SPC , OM_W_R ,
-    OM_SLOW, KC_LALT, KC_LCTL, KC_LSFT, SELLINE, XXXXXXX,
+    OM_FAST, KC_WREF, OM_W_L , KC_BSPC, KC_SPC , OM_W_R ,
+    OM_SLOW, KC_LALT, KC_LCTL, KC_LSFT, OM_BTN1, OM_BTN2,
     _______, KC_LGUI, C(KC_V), C(KC_A), C(KC_C), C(KC_X),
-                                                 KC_WBAK, OM_BTN1,
+                                                 QK_LLCK, OM_BTN1,
 
                       _______, _______, _______, _______, _______, _______,
                       OM_W_U , OM_BTN1, OM_U   , OM_BTN2, OM_FAST, _______,
                       OM_W_D , OM_L   , OM_D   , OM_R   , OM_SLOW, _______,
-                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
-             OM_BTN1, QK_LLCK
+                      C(KC_Z), SELWBAK, SELWORD, SELLUP , XXXXXXX, _______,
+             OM_BTN1, TO(BASE)
   ),
+
+#ifdef COMMUNITY_MODULE_AUTOMOUSE_ENABLE
+  [MOU] = LAYOUT_LR(  // Automouse layer.
+    _______, _______, _______, _______, _______, _______,
+    _______, _______, _______, MS_BTN2, MS_BTN3, NV_TSCR,
+    _______, _______, _______, _______, MS_BTN1, NV_DSCR,
+    _______, _______, _______, _______, _______, _______,
+                                                 _______, _______,
+
+                      _______, _______, _______, _______, _______, _______,
+                      _______, _______, _______, _______, _______, _______,
+                      _______, _______, _______, _______, _______, _______,
+                      _______, _______, _______, _______, _______, _______,
+             _______, _______
+  ),
+#endif // COMMUNITY_MODULE_AUTOMOUSE_ENABLE
 };
 
+#ifdef COMMUNITY_MODULE_PALETTEFX_ENABLE
 // A cheap pseudorandom generator.
 static uint8_t myrand(void) {
   static uint16_t state = 1;
@@ -212,26 +284,48 @@ static uint8_t myrand(void) {
   state *= UINT16_C(36563);
   return state >> 8;
 }
+#endif // COMMUNITY_MODULE_PALETTEFX_ENABLE
+
+#ifdef COMMUNITY_MODULE_SUPER_LEADER_ENABLE
+static void send_username(void) {
+  if (get_mods()) {
+    add_oneshot_mods(get_mods() & MOD_MASK_SHIFT);
+    clear_mods();
+    send_keyboard_report();
+  }
+
+  SEND_STRING("getreuer");
+}
+
+static void html_tags(void* user_data) {
+  const char* tag = (const char*)user_data;
+  send_char('<'); send_string(tag); send_char('>');     // "<tag>".
+  SEND_STRING("</"); send_string(tag); send_char('>');  // "</tag>".
+  // Move cursor between the tags.
+  for (int8_t count = strlen(tag) + 3; count > 0; --count) {
+    tap_code(KC_LEFT);
+  }
+}
+#endif // COMMUNITY_MODULE_SUPER_LEADER_ENABLE
 
 ///////////////////////////////////////////////////////////////////////////////
 // Combos (https://docs.qmk.fm/features/combo)
 ///////////////////////////////////////////////////////////////////////////////
-const uint16_t caps_combo[] PROGMEM = {KC_J, KC_COMM, COMBO_END};
+const uint16_t caps_combo[] PROGMEM = {KC_J, LEADER, COMBO_END};
 const uint16_t j_k_combo[] PROGMEM = {KC_J, KC_K, COMBO_END};
-const uint16_t comm_dot_combo[] PROGMEM = {KC_COMM, HRM_DOT, COMBO_END};
 const uint16_t f_n_combo[] PROGMEM = {KC_F, HRM_N, COMBO_END};
+const uint16_t b_magic_combo[] PROGMEM = {KC_B, MAGIC, COMBO_END};
 // clang-format off
 combo_t key_combos[] = {
     COMBO(caps_combo, CW_TOGG),          // J and , => activate Caps Word.
     COMBO(j_k_combo, KC_BSLS),           // J and K => backslash
-    COMBO(comm_dot_combo, KC_SCLN),      // , and . => ;
     COMBO(f_n_combo, OSL(FUN)),          // F and N => FUN layer
+    COMBO(b_magic_combo, TO(GAME)),      // B and MAGIC => GAME layer
 };
 // clang-format on
 
 ///////////////////////////////////////////////////////////////////////////////
-// Key Overrides (https://docs.qmk.fm/features/key_overrides) or
-// Custom shift keys (https://getreuer.info/posts/keyboards/custom-shift-keys)
+// Key Overrides (https://docs.qmk.fm/features/key_overrides)
 ///////////////////////////////////////////////////////////////////////////////
 #ifdef KEY_OVERRIDE_ENABLE
 const key_override_t hrm_dot_key_override =
@@ -240,8 +334,6 @@ const key_override_t dot_key_override =
     ko_make_basic(MOD_MASK_SHIFT, KC_DOT, KC_QUES); // Shift . is ?
 const key_override_t comm_key_override =
     ko_make_basic(MOD_MASK_SHIFT, KC_COMM, KC_EXLM); // Shift , is !
-const key_override_t slsh_key_override =
-    ko_make_basic(MOD_MASK_SHIFT, KC_SLSH, KC_BSLS); // Shift / is backslash
 const key_override_t mply_key_override =
     ko_make_basic(MOD_MASK_SHIFT, KC_MPLY, KC_MNXT); // Shift play is next
 
@@ -249,15 +341,14 @@ const key_override_t* key_overrides[] = {
     &hrm_dot_key_override,
     &dot_key_override,
     &comm_key_override,
-    &slsh_key_override,
     &mply_key_override,
 };
 #elif defined(COMMUNITY_MODULE_CUSTOM_SHIFT_KEYS_ENABLE)
+// Custom shift keys (https://getreuer.info/posts/keyboards/custom-shift-keys)
 const custom_shift_key_t custom_shift_keys[] = {
     {HRM_DOT, KC_QUES},
     {KC_DOT, KC_QUES},
     {KC_COMM, KC_EXLM},
-    {KC_SLSH, KC_BSLS},
     {KC_MPLY, KC_MNXT},
 };
 #endif
@@ -269,7 +360,7 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t* record) {
   switch (keycode) {
     case HRM_R:
     case HRM_E:
-      return TAPPING_TERM - 45;
+      return TAPPING_TERM - 15;
     default:
       return TAPPING_TERM;
   }
@@ -338,118 +429,17 @@ bool get_chordal_hold(
       break;
 
     case HRM_N:  // Allow one-handed N + Repeat chord to type "0" on num layer.
-      if (other_keycode == QK_REP) { return true; }
+      if (other_keycode == QK_REP ||
+          other_keycode == KC_SPC) { return true; }
       break;
 
     case HRM_DOT:
       if (other_keycode == HRM_H ||
-          other_keycode == KC_COMM) { return true; }
+          other_keycode == LEADER) { return true; }
   }
   return get_chordal_hold_default(tap_hold_record, other_record);
 }
-#endif  // CHORDAL_HOLD
-
-#ifdef SPECULATIVE_HOLD
-bool get_speculative_hold(uint16_t keycode, keyrecord_t* record) {
-  return true;  // Enable for all mods.
-}
-#endif  // SPECULATIVE_HOLD
-
-#ifdef COMMUNITY_MODULE_TAP_FLOW_ENABLE
-uint16_t get_tap_flow_term(uint16_t keycode, keyrecord_t* record,
-                           uint16_t prev_keycode) {
-  // Only apply Tap Flow when following a letter key.
-  if (get_tap_keycode(prev_keycode) <= KC_Z) {
-    switch (keycode) {
-      case HRM_S:
-      case HRM_X:
-      case HRM_I:
-      case HRM_QUO:
-      case HRM_DOT:
-        return g_tap_flow_term;
-
-      case HRM_T:
-      case HRM_D:
-      case HRM_G:
-      case HRM_N:
-      case HRM_H:
-      case HRM_A:
-        return g_tap_flow_term - 25;
-    }
-  }
-
-  return 0;
-}
-#endif  // COMMUNITY_MODULE_TAP_FLOW_ENABLE
-
-///////////////////////////////////////////////////////////////////////////////
-// Achordion (https://getreuer.info/posts/keyboards/achordion)
-///////////////////////////////////////////////////////////////////////////////
-#ifdef COMMUNITY_MODULE_ACHORDION_ENABLE
-bool achordion_chord(uint16_t tap_hold_keycode,
-                     keyrecord_t* tap_hold_record,
-                     uint16_t other_keycode,
-                     keyrecord_t* other_record) {
-  // Also allow same-hand holds when the other key is in the rows outside the
-  // alphas. I need the `% (MATRIX_ROWS / 2)` because my keyboards are split.
-  const uint8_t row = other_record->event.key.row % (MATRIX_ROWS / 2);
-  if (!(1 <= row && row <= 3)) { return true; }
-
-  switch (tap_hold_keycode) {
-    case HRM_D:
-      if (other_keycode == KC_M ||
-          other_keycode == KC_L ||
-          other_keycode == KC_Y ||
-          other_keycode == KC_K ||
-          other_keycode == KC_J) { return true; }
-      break;
-    case HRM_DOT:
-      if (other_keycode == KC_ENT) { return true; }
-      break;
-  }
-
-  return achordion_opposite_hands(tap_hold_record, other_record);
-}
-
-uint16_t achordion_timeout(uint16_t tap_hold_keycode) {
-  switch (tap_hold_keycode) {
-    case EXT_COL:
-      return 0;  // Disable Achordion for this key.
-    default:
-      return 800;  // Use a timeout of 800 ms.
-  }
-}
-
-uint16_t achordion_streak_chord_timeout(
-    uint16_t tap_hold_keycode, uint16_t next_keycode) {
-  // Disable streak detection on LT keys.
-  if (IS_QK_LAYER_TAP(tap_hold_keycode)) {
-    return 0;
-  }
-
-  // Exceptions so that certain hotkeys don't get blocked as streaks.
-  switch (tap_hold_keycode) {
-    case HRM_N:
-      if (next_keycode == KC_C || next_keycode == KC_V) {
-        return 0;
-      }
-      break;
-    case HRM_D:
-      if (next_keycode == HRM_N) {
-        return 0;
-      }
-      break;
-  }
-
-  // Otherwise, tap_hold_keycode is a mod-tap key.
-  const uint8_t mod = mod_config(QK_MOD_TAP_GET_MODS(tap_hold_keycode));
-  if ((mod & MOD_LSFT) != 0) {
-    return 100;  // A short streak timeout for Shift mod-tap keys.
-  } else {
-    return 220;  // A longer timeout otherwise.
-  }
-}
-#endif  // COMMUNITY_MODULE_ACHORDION_ENABLE
+#endif // CHORDAL_HOLD
 
 ///////////////////////////////////////////////////////////////////////////////
 // Autocorrect (https://docs.qmk.fm/features/autocorrect)
@@ -480,6 +470,7 @@ bool caps_word_press_user(uint16_t keycode) {
     case KC_1 ... KC_0:
     case KC_BSPC:
     case KC_DEL:
+    case KC_MINS:
     case KC_UNDS:
     case KC_COLN:
     case M_THE:
@@ -661,23 +652,17 @@ uint16_t get_alt_repeat_key_keycode_user(uint16_t keycode, uint8_t mods) {
       case KC_R: return KC_L;         // R -> L
       case KC_DOT:
         if ((mods & MOD_MASK_SHIFT) == 0) {
-          return M_UPDIR;  // . -> ./
+          return M_UPDIR;  // . -> ./ ("up directory" ../ in the shell)
         }
         return M_NOOP;
       case KC_HASH: return M_INCLUDE;  // # -> include
       case KC_AMPR: return M_NBSP;     // & -> nbsp;
       case KC_EQL: return M_EQEQ;      // = -> ==
       case KC_RBRC: return KC_SCLN;    // ] -> ;
-      case KC_AT: return USRNAME;      // @ -> <username>
 
-      case KC_COMM:
-        if ((mods & MOD_MASK_SHIFT) != 0) {
-          return KC_EQL;  // ! -> =
-        }
-        return M_NOOP;
       case KC_QUOT:
         if ((mods & MOD_MASK_SHIFT) != 0) {
-          return M_DOCSTR;  // " -> ""<cursor>"""
+          return M_DOCSTR;  // " -> ""<cursor>""" (Python doc strings)
         }
         return M_NOOP;
       case KC_GRV:  // ` -> ``<cursor>``` (for Markdown code)
@@ -687,6 +672,7 @@ uint16_t get_alt_repeat_key_keycode_user(uint16_t keycode, uint8_t mods) {
       case KC_SLSH:
         return KC_SLSH;  // / -> / (easier reach than Repeat)
 
+      // Default to = after most operators.
       case KC_PLUS:
       case KC_MINS:
       case KC_ASTR:
@@ -713,10 +699,30 @@ uint16_t get_alt_repeat_key_keycode_user(uint16_t keycode, uint8_t mods) {
   }
 
   switch (keycode) {
+    case A(KC_TAB): return S(A(KC_TAB));
+    case S(A(KC_TAB)): return A(KC_TAB);
     case MS_WHLU: return MS_WHLD;
     case MS_WHLD: return MS_WHLU;
+#ifdef RGB_MATRIX_ENABLE
+    case RGBENXT: return RGBEPRV;
+    case RGBEPRV: return RGBENXT;
+    case RGBHUP: return RGBHDWN;
+    case RGBHDWN: return RGBHUP;
+#endif // RGB_MATRIX_ENABLE
+#ifdef COMMUNITY_MODULE_SELECT_WORD_ENABLE
     case SELWBAK: return SELWORD;
     case SELWORD: return SELWBAK;
+    case SELLINE: return SELLUP;
+    case SELLUP: return SELLINE;
+#endif // COMMUNITY_MODULE_SELECT_WORD_ENABLE
+#ifdef COMMUNITY_MODULE_NAVIGATOR_TRACKBALL_ENABLE
+    case NV_CPIU: return NV_CPID;
+    case NV_CPID: return NV_CPIU;
+#endif // COMMUNITY_MODULE_NAVIGATOR_TRACKBALL_ENABLE
+#ifdef COMMUNITY_MODULE_NAVIGATOR_TRACKPAD_ENABLE
+    case TP_CPIU: return TP_CPID;
+    case TP_CPID: return TP_CPIU;
+#endif // COMMUNITY_MODULE_NAVIGATOR_TRACKPAD_ENABLE
   }
   return KC_TRNS;
 }
@@ -762,30 +768,35 @@ static void lighting_preset(uint8_t effect, uint8_t palette) {
   rgb_matrix_mode_noeeprom(effect);
   rgb_matrix_set_speed_noeeprom(60);
 }
+
+static void lighting_preset_a(void) {
+  lighting_preset(RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_FLOW, PALETTEFX_HERO);
+}
+
+static void lighting_preset_b(void) {
+  lighting_preset(RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_RIPPLE, PALETTEFX_ROSEGOLD);
+}
+
+static void lighting_random_palette(void) {
+  lighting_set_palette(myrand());
+}
 #endif // COMMUNITY_MODULE_PALETTEFX_ENABLE
 
 ///////////////////////////////////////////////////////////////////////////////
 // Debug logging
 ///////////////////////////////////////////////////////////////////////////////
 #ifndef NO_DEBUG
-#pragma message "dlog_record: enabled"
-
 #ifdef KEYCODE_STRING_ENABLE
 KEYCODE_STRING_NAMES_USER(
   KEYCODE_STRING_NAME(ARROW),
   KEYCODE_STRING_NAME(UPDIR),
   KEYCODE_STRING_NAME(STDCC),
-  KEYCODE_STRING_NAME(USRNAME),
   KEYCODE_STRING_NAME(TMUXESC),
   KEYCODE_STRING_NAME(SRCHSEL),
   KEYCODE_STRING_NAME(SELWORD),
   KEYCODE_STRING_NAME(SELWBAK),
   KEYCODE_STRING_NAME(SELLINE),
-  KEYCODE_STRING_NAME(RGBNEXT),
-  KEYCODE_STRING_NAME(RGBHUP),
-  KEYCODE_STRING_NAME(RGBHRND),
-  KEYCODE_STRING_NAME(RGBDEF1),
-  KEYCODE_STRING_NAME(RGBDEF2),
+  KEYCODE_STRING_NAME(SELLUP),
 );
 #endif  // KEYCODE_STRING_ENABLE
 
@@ -804,9 +815,6 @@ static void dlog_record(uint16_t keycode, keyrecord_t* record) {
       record->event.pressed ? "press" : "release",
       get_keycode_string(keycode));
 }
-#else
-#pragma message "dlog_record: disabled"
-#define dlog_record(keycode, record)
 #endif  // NO_DEBUG
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -840,13 +848,12 @@ void caps_word_set_user(bool active) {
 
 void keyboard_post_init_user(void) {
 #ifdef COMMUNITY_MODULE_PALETTEFX_ENABLE
-  lighting_preset(
-      RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_FLOW + (myrand() % 4), myrand());
+  lighting_preset(RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_FLOW + (myrand() % 4), myrand());
 #endif // COMMUNITY_MODULE_PALETTEFX_ENABLE
 
   // Play MUSHROOM_SOUND two seconds after init, if defined and audio enabled.
 #if defined(AUDIO_ENABLE) && defined(MUSHROOM_SOUND)
-  uint32_t play_init_song_callback(uint32_t trigger_time, void* cb_arg) {
+  uint32_t play_init_song_callback(uint32_t trigger_time, void*) {
     static float init_song[][2] = SONG(MUSHROOM_SOUND);
     PLAY_SONG(init_song);
     return 0;
@@ -855,12 +862,11 @@ void keyboard_post_init_user(void) {
 #endif // defined(AUDIO_ENABLE) && defined(MUSHROOM_SOUND)
 }
 
-bool process_record_user(uint16_t keycode, keyrecord_t* record) {
-  dlog_record(keycode, record);
-
+static bool process_hrls(uint16_t keycode, keyrecord_t* record) {
   // Track whether the left home ring and index keys are held, ignoring layer.
   static bool left_home_ring_held = false;
   static bool left_home_index_held = false;
+
   if (record->event.key.row == LEFT_HOME_ROW) {
     switch (record->event.key.col) {
       case LEFT_HOME_RING_COL:
@@ -872,19 +878,73 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
     }
 
     // NAV stays on while layer locked or while either ring or index is held.
-    if (!(is_layer_locked(NAV) ||
+    if (!(
+#ifdef LAYER_LOCK_ENABLE
+          is_layer_locked(NAV) ||
+#endif // LAYER_LOCK_ENABLE
           left_home_ring_held || left_home_index_held)) {
       layer_off(NAV);
     }
   }
 
-  // Logic for Alt mod when using alt-tabbing keys.
-  if (keycode == HRM_DOT && record->tap.count == 0 && !record->event.pressed) {
-    unregister_mods(MOD_BIT_LALT);
-  } else if (record->event.pressed && get_repeat_key_count() == 0 &&
-      (keycode == S(A(KC_TAB)) || keycode == A(KC_TAB))) {
-    register_mods(MOD_BIT_LALT);
+  switch (keycode) {
+    // Base layer tap-holds.
+    case HRM_T:  // Left SYM switch.
+      if (!record->tap.count) {
+        if (record->event.pressed) {
+          if ((get_mods() & MOD_BIT_LSHIFT) != 0) {
+            register_mods(MOD_BIT_LCTRL);
+            layer_on(NAV);
+          } else {
+            layer_on(SYM);
+          }
+        } else {
+          unregister_mods(MOD_BIT_LCTRL);
+          layer_off(SYM);
+        }
+        return false;
+      }
+      return true;
+    case HRM_D:  // NAV switch.
+      if (!record->tap.count) {
+        if (record->event.pressed) {
+          layer_on(NAV);
+        }
+        return false;
+      }
+      return true;
+
+    // SYM layer tap-holds.
+    case NAV_SLS:  // In same position as base-layer Shift HRM.
+      if (!record->tap.count) {
+        if (!record->event.pressed) {
+          unregister_mods(MOD_BIT_LSHIFT);
+        } else if (left_home_ring_held) {
+          register_mods(MOD_BIT_LCTRL | MOD_BIT_LSHIFT);
+          layer_on(NAV);
+        }
+        return false;
+      }
+      return true;  // Default handling taps /.
+    case NAV_EQL:  // In same position as base-layer NAV switch.
+      if (!record->tap.count) {
+        if (left_home_ring_held && record->event.pressed) {
+          register_mods(MOD_BIT_LCTRL);
+          layer_on(NAV);
+        }
+        return false;
+      }
+      return true;
   }
+
+  return true;
+}
+
+bool process_record_user(uint16_t keycode, keyrecord_t* record) {
+#ifndef NO_DEBUG
+  dlog_record(keycode, record);
+#endif // NO_DEBUG
+  if (!process_hrls(keycode, record)) { return false; }
 
   const uint8_t mods = get_mods();
   const uint8_t all_mods = (mods | get_weak_mods()
@@ -897,7 +957,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
   const uint8_t layer = read_source_layers_cache(record->event.key);
 
   if (layer == SYM && record->event.pressed) {
-    clear_weak_mods();
+    del_weak_mods(MOD_MASK_SHIFT);
     send_keyboard_report();
   }
 
@@ -931,10 +991,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
       break;
 
     // Behavior:
-    //  * Unmodified:       _ (KC_UNDS)
+    //  * Unmodified:       - (KC_MINS)
     //  * With Alt:         Unicode en dash
     //  * With Shift + Alt: Unicode em dash
-    case KC_UNDS:
+    case KC_MINS:
       if (alt) {
         if (record->event.pressed) {
           send_unicode_string(shift_mods ? "\xe2\x80\x94" : "\xe2\x80\x93");
@@ -954,57 +1014,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
       }
       return true;
 
-    case HRM_T:
-      if (!record->tap.count) {
-        if (record->event.pressed) {
-          if ((mods & MOD_BIT_LSHIFT) != 0) {
-            register_mods(MOD_BIT_LCTRL);
-            layer_on(NAV);
-          } else {
-            layer_on(SYM);
-          }
-        } else {
-          unregister_mods(MOD_BIT_LCTRL);
-          layer_off(SYM);
-        }
-        return false;
-      }
-      return true;
 
-    case NAV_SLS:
-      if (!record->tap.count) {
-        if (!record->event.pressed) {
-          unregister_mods(MOD_BIT_LSHIFT);
-        } else if (left_home_ring_held) {
-          register_mods(MOD_BIT_LCTRL | MOD_BIT_LSHIFT);
-          layer_on(NAV);
-        }
-        return false;
-      }
-      return true;  // Default handling taps /.
-
-    case NAV_EQL:
-      if (!record->tap.count) {
-        if (left_home_ring_held && record->event.pressed) {
-          register_mods(MOD_BIT_LCTRL);
-          layer_on(NAV);
-        }
-        return false;
-      }
-      return true;
-
-    case HRM_D:  // NAV switch.
-      if (!record->tap.count) {
-        if (record->event.pressed) {
-          layer_on(NAV);
-        }
-        return false;
-      }
-      return true;
-
+#ifdef COMMUNITY_MODULE_LUMINO_ENABLE
     case G(KC_TAB):
       lumino_sleep_soon();
       return true;
+#endif // COMMUNITY_MODULE_LUMINO_ENABLE
   }
 
   if (record->event.pressed) {
@@ -1029,14 +1044,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             TAP_CODE_DELAY);
         return false;
 
-      case USRNAME:
-        add_oneshot_mods(shift_mods);
-        clear_mods();
-        clear_weak_mods();
-        send_keyboard_report();
-        MAGIC_STRING("getreuer", KC_AT);
-        return false;
-
       case ARROW:  // Unicode arrows -> => <-> <=> through Shift and Alt.
         send_unicode_string(alt ? (shift_mods
                                     ? "\xe2\x87\x94"     // <=>
@@ -1046,34 +1053,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
                                     : "\xe2\x86\x92"));  // ->
         return false;
 
-      case KC_RABK:
-        if (shift_mods) {  // Shift + > types a happy emoji.
-          static const char* emojis[] = {
-              "\xf0\x9f\xa5\xb3",  // Party hat.
-              "\xf0\x9f\x91\x8d",  // Thumbs up.
-              "\xe2\x9c\x8c",      // Victory hand.
-              "\xf0\x9f\xa4\xa9",  // Star eyes.
-              "\xf0\x9f\x94\xa5",  // Fire.
-              "\xf0\x9f\x8e\x89",  // Party popper.
-              "\xf0\x9f\x91\xbe",  // Purple alien.
-              "\xf0\x9f\x98\x81",  // Grin.
-              "\xf0\x9f\x9a\x80",  // Rocket.
-          };
-          const int NUM_EMOJIS = sizeof(emojis) / sizeof(*emojis);
-
-          // Pick an index between 0 and NUM_EMOJIS - 2.
-          uint8_t index = ((NUM_EMOJIS - 1) * myrand()) >> 8;
-          // Don't pick the same emoji twice in a row.
-          static uint8_t last_index = 0;
-          if (index >= last_index) { ++index; }
-          last_index = index;
-
-          // Produce the emoji.
-          send_unicode_string(emojis[index]);
-          return false;
-        }
-        return true;
-
+      // clang-format off
       // Macros invoked through the MAGIC key.
       case M_THE:     MAGIC_STRING(/* */"the", KC_N); break;
       case M_ION:     MAGIC_STRING(/*i*/"on", KC_S); break;
@@ -1092,38 +1072,22 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
       case M_MKGRVS:
         SEND_STRING_DELAY(/*`*/"``\n\n```" SS_TAP(X_UP), TAP_CODE_DELAY);
         break;
+      // clang-format on
 
-#ifdef COMMUNITY_MODULE_PALETTEFX_ENABLE
-      case RGBNEXT:
-        if (shift_mods) {
-          rgb_matrix_step_reverse_noeeprom();
-        } else {
-          rgb_matrix_step_noeeprom();
-        }
+#ifdef RGB_MATRIX_ENABLE
+      case RGBENXT:
+        rgb_matrix_step_noeeprom();
         break;
-
+      case RGBEPRV:
+        rgb_matrix_step_reverse_noeeprom();
+        break;
       case RGBHUP:
-        if (shift_mods) {
-          rgb_matrix_decrease_hue_noeeprom();
-        } else {
-          rgb_matrix_increase_hue_noeeprom();
-        }
+        rgb_matrix_increase_hue_noeeprom();
         break;
-
-      case RGBHRND:
-        lighting_set_palette(myrand());
+      case RGBHDWN:
+        rgb_matrix_decrease_hue_noeeprom();
         break;
-
-      case RGBDEF1:
-        lighting_preset(
-            RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_FLOW, PALETTEFX_HERO);
-        break;
-
-      case RGBDEF2:
-        lighting_preset(
-            RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_RIPPLE, PALETTEFX_ROSEGOLD);
-        break;
-#endif  // COMMUNITY_MODULE_PALETTEFX_ENABLE
+#endif  // RGB_MATRIX_ENABLE
     }
   }
 

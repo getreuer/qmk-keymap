@@ -1,0 +1,16 @@
+{
+  "modules": [
+    "zsa/navigator_trackball",
+    "zsa/navigator_trackpad",
+    "zsa/automouse",
+    "zsa/defaults",
+    "zsa/wireless",
+    "getreuer/super_leader",
+    "getreuer/cyclotab",
+    "getreuer/lumino",
+    "getreuer/orbital_mouse",
+    "getreuer/palettefx",
+    "getreuer/select_word",
+    "getreuer/sentence_case"
+  ]
+}

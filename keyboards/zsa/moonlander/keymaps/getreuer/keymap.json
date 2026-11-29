@@ -1,5 +1,7 @@
 {
   "modules": [
+    "getreuer/super_leader",
+    "getreuer/cyclotab",
     "getreuer/lumino",
     "getreuer/orbital_mouse",
     "getreuer/palettefx",

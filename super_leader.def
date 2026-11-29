@@ -1,0 +1,69 @@
+SEQ_KEY(leader_default, (), KC_COMM)
+#ifdef COMMUNITY_MODULE_ORBITAL_MOUSE_ENABLE
+SEQ_KEY(leader_double, (LEADER), OM_W_D)
+#endif  // COMMUNITY_MODULE_ORBITAL_MOUSE_ENABLE
+
+SEQ_KEY(dot,  (KC_DOT),                 G(KC_TAB))
+SEQ_KEY(p,    (KC_P),                   C(KC_V))
+SEQ_KEY(y,    (KC_Y),                   C(KC_C))
+SEQ_STR(ap,   (KC_A, KC_P),             SS_LCTL("av"))
+SEQ_STR(ay,   (KC_A, KC_Y),             SS_LCTL("ac"))
+SEQ_FUN(g,    (KC_G),                   send_username)
+SEQ_KEY(n,    (KC_N),                   TMUXESC)
+SEQ_KEY(dfu,  (KC_D, KC_F, KC_U),       QK_BOOT)
+
+/// HTML typing shortcuts.
+SEQ_FUN(ha,   (KC_H, KC_A),             html_tags, "a")
+SEQ_FUN(hd,   (KC_H, KC_D),             html_tags, "div")
+SEQ_FUN(hk,   (KC_H, KC_K),             html_tags, "kbd")
+SEQ_FUN(ht,   (KC_H, KC_T),             html_tags, "table")
+SEQ_FUN(hu,   (KC_H, KC_U),             html_tags, "ul")
+
+/// Lighting control.
+#ifdef COMMUNITY_MODULE_LUMINO_ENABLE
+SEQ_KEY(ll,   (KC_L, KC_L),             LUMINO)
+#endif // COMMUNITY_MODULE_LUMINO_ENABLE
+
+#ifdef COMMUNITY_MODULE_PALETTEFX_ENABLE
+SEQ_FUN(la,   (KC_L, KC_A),             lighting_preset_a)
+SEQ_FUN(lb,   (KC_L, KC_B),             lighting_preset_b)
+SEQ_FUN(lr,   (KC_L, KC_R),             lighting_random_palette)
+SEQ_KEY(lp,   (KC_L, KC_P),             RGBHUP)
+SEQ_KEY(le,   (KC_L, KC_E),             RGBENXT)
+#endif // COMMUNITY_MODULE_PALETTEFX_ENABLE
+
+/// Sentence case.
+#ifdef COMMUNITY_MODULE_SENTENCE_CASE_ENABLE
+SEQ_FUN(sy,   (KC_S, KC_Y),             sentence_case_on)
+SEQ_FUN(sn,   (KC_S, KC_N),             sentence_case_off)
+#endif // COMMUNITY_MODULE_SENTENCE_CASE_ENABLE
+
+/// Unicode characters.
+#ifdef UNICODE_COMMON_ENABLE
+SEQ_UNI(cch,  (KC_C, KC_C, KC_H),       "✅")
+SEQ_UNI(cgr,  (KC_C, KC_G, KC_R),       "😁")
+SEQ_UNI(cpa,  (KC_C, KC_P, KC_A),       "🥳")
+SEQ_UNI(cro,  (KC_C, KC_R, KC_O),       "🚀")
+SEQ_UNI(cst,  (KC_C, KC_S, KC_T),       "🤩")
+SEQ_UNI(csw,  (KC_C, KC_S, KC_W),       "😅")
+SEQ_UNI(cth,  (KC_C, KC_T, KC_H),       "🙏")
+SEQ_UNI(cup,  (KC_C, KC_U, KC_P),       "🙃")
+SEQ_UNI(cx,   (KC_C, KC_X),             "❌")
+SEQ_UNI(cen,  (KC_C, KC_E, KC_N),       "–")
+SEQ_UNI(cem,  (KC_C, KC_E, KC_M),       "—")
+SEQ_UNI(cle,  (KC_C, KC_L, KC_E),       "≤")
+SEQ_UNI(cge,  (KC_C, KC_G, KC_E),       "≥")
+SEQ_UNI(cne,  (KC_C, KC_N, KC_E),       "≠")
+SEQ_UNI(cae,  (KC_C, KC_A, KC_E),       "≈")
+SEQ_UNI(cla,  (KC_C, KC_L, KC_A),       "←")
+SEQ_UNI(cra,  (KC_C, KC_R, KC_A),       "→")
+SEQ_UNI(cua,  (KC_C, KC_U, KC_A),       "↑")
+SEQ_UNI(cda,  (KC_C, KC_D, KC_A),       "↓")
+SEQ_UNI(cimp, (KC_C, KC_I, KC_M, KC_P), "⇒")
+SEQ_UNI(cinf, (KC_C, KC_I, KC_N, KC_F), "∞")
+SEQ_UNI(cpm,  (KC_C, KC_P, KC_M),       "±")
+SEQ_UNI(ccc,  (KC_C, KC_C, KC_C),       "ℂ")
+SEQ_UNI(cqq,  (KC_C, KC_Q, KC_Q),       "ℚ")
+SEQ_UNI(crr,  (KC_C, KC_R, KC_R),       "ℝ")
+SEQ_UNI(czz,  (KC_C, KC_Z, KC_Z),       "ℤ")
+#endif // UNICODE_COMMON_ENABLE
